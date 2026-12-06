@@ -28,7 +28,6 @@
 
 ### `.github/workflows/`
 - `ci.yml` — reusable `app-ci@main`
-- `main.yml` — Deploy: `deploy-app@<latest tag>`, Tailscale-SSH ohne `ssh_private_key`, `IMAGE_NAME` aus `project.yaml`
 - `staging-health.yml`
 - Alte SSH-Key-/Legacy-Wiring entfernen
 
