@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "wo": "TPL-CI-2",
+  "criteria": [
+    {
+      "id": "TPL-CI-2-T1",
+      "type": "T",
+      "scope": "backend"
+    }
+  ]
+}
