@@ -48,7 +48,10 @@ RUN addgroup --system --gid 1000 deploy && \
 
 WORKDIR /app/backend
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+# uv is pinned to an exact version and its multi-arch index digest. Bump both
+# deliberately: check https://github.com/astral-sh/uv/releases, then run
+# `docker buildx imagetools inspect ghcr.io/astral-sh/uv:<version>`.
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /bin/uv
 ENV UV_SYSTEM_PYTHON=1
 
 COPY backend/requirements.txt ./
@@ -79,12 +82,13 @@ RUN mkdir -p media static staticfiles && chown -R deploy:deploy media static sta
 
 USER deploy
 
-# Force IS_LOCAL=True during build so all non-local env guards
-# (DJANGO_SECRET_KEY, EMAIL_HOST/PASSWORD, …) are skipped.
-# Runtime: generate-env writes ENV_TYPE=production/staging to .env;
-# docker-compose env_file overrides this build-time value.
-ENV ENV_TYPE=local
-RUN python manage.py collectstatic --noinput
+# ENV_TYPE=local applies to this build step only: it sets IS_LOCAL=True, so the
+# non-local env guards (DJANGO_SECRET_KEY, EMAIL_HOST/PASSWORD, …) are skipped
+# while the build has no secrets. Do not turn it into an ENV instruction: the
+# image carries no ENV_TYPE, so a container without a runtime value behaves as
+# production. Runtime: generate-env writes ENV_TYPE to .env (compose env_file);
+# the local stack sets ENV_TYPE=local in docker-compose.local.yml.
+RUN ENV_TYPE=local python manage.py collectstatic --noinput
 
 EXPOSE 8000
 # Several worker processes, so concurrent requests
