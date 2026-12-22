@@ -73,7 +73,7 @@ Evidence (2026-12-22):
 - E1: `docker build --target final` succeeded (image `sha256:0b48c8c7005b92b281e5d00417e3da6cb8a0de4803edbb78f38a534d3c04483b`); its configured environment has no `ENV_TYPE`.
 - E2: that image started without `ENV_TYPE` and without secrets exits 3 with `ImproperlyConfigured: DJANGO_SECRET_KEY must be set in non-local environments.`; with `-e ENV_TYPE=local` gunicorn starts and both workers report startup complete.
 - E3: `backend/tests/test_dockerfile_uv_pin_and_env_mode.py` flags unpinned uv sources and persistent `ENV ENV_TYPE` in mutated copies; template CI run 51035989406 on `ci-test/TPL-CI-2` was green with the test in `testpaths`.
-- E4: template CI on `main` after the landing, recorded below.
+- E4: template CI run 51043450035 on `main` (0b0a60f) green, 57 passed and 1 skipped; `tests/test_dockerfile_uv_pin_and_env_mode.py` ran with 15 tests.
 - Edit after that CI run: two docstring lines in the test file (the scan does not see an installer fetched by `RUN` or `ADD`). Self-check: comment only, no behaviour.
 - `uv:latest` resolved to the same digest as the pin on 2026-12-22, so the pin changes no behaviour today.
 
