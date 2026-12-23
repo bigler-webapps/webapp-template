@@ -8,9 +8,9 @@ WO-Format: 2
 - Ziel: a new app starts with a locked backend image, the weekly dependency round keeps every lock current, and the remaining apps take the lock over in their next weekly work order.
 - Evidence: findings S223 and S405; the pilot KZ-CI-9 in kerzenziehen supplies the proven form. Operator, 2026-12-23: the weekly dependency round, not Renovate, keeps the packages current.
 - Expected outcome:
-  1. **Template.** `webapp-template` installs its backend image from a committed lock in exactly the form of the pilot, with the same command and the same drift test.
-  2. **Weekly round.** The work order that the round writes for an app with a lock says: regenerate the lock with the documented command after the direct pins are raised, raise the indirect packages in the same step, and name the changed indirect packages in the Completion. An app without direct Python updates in that week still gets this step. An app without a lock gets no such line.
-  3. **Roll-out.** The notes for the weekly round carry one item with the exact change from the pilot, open for every remaining app of the round, with the special cases hram, cockpit and Photogallery, and musiknoten with its own package under `extraction/` (S405).
+  1. **Template.** `webapp-template` installs its backend image from a committed lock in exactly the form of the pilot, with the same drift test and the shared command.
+  2. **Weekly round.** The work order that the round writes for an app with a lock says: after the direct pins are raised, run the shared command and raise the indirect packages, then name new major versions among them in the Completion. An app without direct Python updates in that week still gets this step. An app without a lock gets no such line.
+  3. **Roll-out.** The notes for the weekly round carry one item with the exact change from the pilot, open for every remaining app of the round. It names musiknoten as the special case, whose own package under `extraction/` brings further requirements (S405).
 
 ## Scope + non-goals
 - In scope: the three outcomes: `webapp-template`, and in the workspace repository the skill `weekly-dependencies` and `work-orders/weekly-round-notes.md`.
@@ -40,11 +40,11 @@ WO-Format: 2
 
 ## B. Implementation map
 
-- **Pilot to copy:** `kerzenziehen/work-orders/KZ-CI-9.md` (Completion) and its commit.
+- **Pilot to copy:** `kerzenziehen/work-orders/KZ-CI-9.md` (Completion), its commit, and the shared command under `.claude/skills/weekly-dependencies/`.
 - **Template image:** `backend/Dockerfile:47-73` (pinned uv, two install steps; no stage `local_test`), `backend/requirements.txt`, `backend/requirements-test.txt`, `backend/tests/test_requirements_pinned.py`, `backend/tests/test_dockerfile_uv_pin_and_env_mode.py`.
 - **Weekly orders (workspace repository):** `.claude/skills/weekly-dependencies/orders_text.py:320-360` (order text), `weekly_orders.py`, `ports.py` (reads files of an app), `SKILL.md` section 3; tests in `tests/test_weekly_orders.py`, `tests/fakes.py`.
 - **Notes:** `work-orders/weekly-round-notes.md` (form of an item: source, tier, change, open, in progress, landed).
-- **Special cases:** `hram/backend/requirements.txt` (hram-engine from a Git tag), `cockpit/backend/Dockerfile:73-81` and `Photogallery/backend/Dockerfile:59-66` (`uv-overrides.txt`), `musiknoten/backend/Dockerfile:64-66` with `extraction/pyproject.toml`.
+- **Special case:** `musiknoten/backend/Dockerfile:64-66` with `extraction/pyproject.toml`. hram, cockpit and Photogallery resolved in the trial of 2026-12-23 without a special rule (KZ-CI-9, Evidence).
 - **Environment constraints:** the template has no local stack, so its evidence is its CI (see TPL-CI-2, Completion); skill files are not gate files; the skill's tests run on the Windows host.
 
 ---
