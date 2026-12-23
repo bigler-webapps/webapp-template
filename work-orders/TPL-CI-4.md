@@ -1,36 +1,38 @@
-# TPL-CI-4 — The template and the weekly round use the Python lock file
+# TPL-CI-4 — The template and the weekly round use the date for Python packages
 
 WO-Format: 2
 
 # A. Envelope — authored by the Expertenchat
 
 ## Goal & expected outcome
-- Ziel: a new app starts with a locked backend image, the weekly dependency round keeps every lock current, and the remaining apps take the lock over in their next weekly work order.
+- Ziel: a new app starts with the date of KZ-CI-9, the weekly dependency round moves the date and shows what changes with it, and the remaining apps take the form over in their next weekly work order.
 - Evidence: findings S223 and S405; the pilot KZ-CI-9 in kerzenziehen supplies the proven form. Operator, 2026-12-23: the weekly dependency round, not Renovate, keeps the packages current.
 - Expected outcome:
-  1. **Template.** `webapp-template` installs its backend image from a committed lock in exactly the form of the pilot, with the same drift test and the shared command.
-  2. **Weekly round.** The work order that the round writes for an app with a lock says: after the direct pins are raised, run the shared command and raise the indirect packages, then name new major versions among them in the Completion. An app without direct Python updates in that week still gets this step. An app without a lock gets no such line.
-  3. **Roll-out.** The notes for the weekly round carry one item with the exact change from the pilot, open for every remaining app of the round. It names musiknoten as the special case, whose own package under `extraction/` brings further requirements (S405).
+  1. **Template.** `webapp-template` has `backend/uv.toml`, the install steps and the test in exactly the form of the pilot.
+  2. **Weekly round sets the date.** For an app with the file, the weekly order names the new date. It lies at least three days back. A direct pin that is younger gets an exception of its own; exceptions that the new date covers are removed.
+  3. **Weekly round lists the changes.** The same order lists every indirect package whose version changes with the new date and the new direct pins, old and new version, a new major marked. An app without direct Python updates in that week still gets the new date and the list. An app without the file gets neither.
+  4. **Roll-out.** The notes for the weekly round carry one item with the exact change from the pilot, open for every remaining app of the round. It names musiknoten as the special case, whose own package under `extraction/` brings further requirements (S405).
 
 ## Scope + non-goals
-- In scope: the three outcomes: `webapp-template`, and in the workspace repository the skill `weekly-dependencies` and `work-orders/weekly-round-notes.md`.
-- Existing capabilities: the pilot; the skill already writes "regenerate lockfiles with the pinned package manager" into each order; the notes file distributes a change to all apps. Nothing equivalent in SHARED_CAPABILITIES.md or the shared cores.
+- In scope: the four outcomes: `webapp-template`, and in the workspace repository the skill `weekly-dependencies` and `work-orders/weekly-round-notes.md`.
+- Existing capabilities: the pilot; uv on the host resolves for a named Python version, platform and date without installing; the skill reads files of each app and writes the orders; the notes file distributes a change to all apps. Nothing equivalent in SHARED_CAPABILITIES.md or the shared cores.
 - Carried: none
-- Non-goals: no roll-out to another app in this order; no package update in the template beyond what the first lock resolves; no change in workflow-templates or renovate-config; `webapp-template`'s open advisories for Django stay a change of their own.
+- Non-goals: no lock file; no roll-out to another app in this order; no change in workflow-templates or renovate-config; `webapp-template`'s open advisories for Django stay a change of their own; no change to the hotfix command (WS-GOV-360).
 
 ## Tier · precondition / gate
 - Tier: 3 (the form of the production image for every new app). Effort: 3/10.
 - Precondition: KZ-CI-9 is landed and its staging check is green.
 
 ## Risks
-- Main risk: a form that fits the pilot but not another app spreads to all. Therefore the notes name the special cases, and each app proves its own build and staging in its weekly order.
+- Main risk: the list is wrong because the host resolves differently from the image. Therefore it uses the Python version, platform and overrides of the app, and the first list is compared with the pilot's image.
+- An app whose packages cannot be resolved must not stop the round: its order says that the list is missing and why.
 - The roll-out runs over the next weekly rounds; until then the other apps stay as today.
-- Rollback: the previous Dockerfile of the template; the item in the notes is removed.
+- Rollback: the previous Dockerfile of the template; the step and the item in the notes are removed.
 
 ## Required evidence
-- T1: the drift tests of the pilot in the template, run by the template's CI.
-- T2: tests of the skill: an app with a lock gets the step, with and without a direct Python update; an app without a lock does not.
-- L1 (agent-run on the landing day): the template CI on `main` is green, with the drift test among the tests that ran.
+- T1: the tests of the pilot in the template, run by the template's CI.
+- T2: tests of the skill with a replaced resolver: the date rule with and without a younger direct pin, an exception that is no longer needed, the list with a marked major, an app without Python updates, an app without the file, a failed resolution.
+- L1 (agent-run on the landing day): the template CI on `main` is green with the new test among the tests that ran; the list computed for kerzenziehen agrees with the packages of its staging image.
 
 ---
 
@@ -40,11 +42,12 @@ WO-Format: 2
 
 ## B. Implementation map
 
-- **Pilot to copy:** `kerzenziehen/work-orders/KZ-CI-9.md` (Completion), its commit, and the shared command under `.claude/skills/weekly-dependencies/`.
+- **Pilot to copy:** `kerzenziehen/work-orders/KZ-CI-9.md` (Completion) and its commit.
 - **Template image:** `backend/Dockerfile:47-73` (pinned uv, two install steps; no stage `local_test`), `backend/requirements.txt`, `backend/requirements-test.txt`, `backend/tests/test_requirements_pinned.py`, `backend/tests/test_dockerfile_uv_pin_and_env_mode.py`.
 - **Weekly orders (workspace repository):** `.claude/skills/weekly-dependencies/orders_text.py:320-360` (order text), `weekly_orders.py`, `ports.py` (reads files of an app), `SKILL.md` section 3; tests in `tests/test_weekly_orders.py`, `tests/fakes.py`.
+- **Resolver facts:** the host has uv 0.10.7, the images 0.14.0; both resolve with a date and exceptions per package. `backend/uv-overrides.txt` exists in cockpit and Photogallery; the Python version stands in each `backend/Dockerfile`; hram pins hram-engine by a Git tag.
 - **Notes:** `work-orders/weekly-round-notes.md` (form of an item: source, tier, change, open, in progress, landed).
-- **Special case:** `musiknoten/backend/Dockerfile:64-66` with `extraction/pyproject.toml`. hram, cockpit and Photogallery resolved in the trial of 2026-12-23 without a special rule (KZ-CI-9, Evidence).
+- **Special case:** `musiknoten/backend/Dockerfile:64-66` with `extraction/pyproject.toml`.
 - **Environment constraints:** the template has no local stack, so its evidence is its CI (see TPL-CI-2, Completion); skill files are not gate files; the skill's tests run on the Windows host.
 
 ---
@@ -75,4 +78,3 @@ Row via `wo.py`; `done` after L1. Tell the Infra Expertenchat, so that WM-SEC-70
 ## Gate record
 
 ## Completion
-
