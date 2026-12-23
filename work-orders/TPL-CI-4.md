@@ -79,4 +79,6 @@ Row via `wo.py`; `done` after L1. Tell the Infra Expertenchat, so that WM-SEC-70
 
 ## Gate record
 
+Gate #1 approved by the operator 2026-12-23 (Infra Expertenchat local_352c82ad, answer "Freigeben, starten" to the question about WM-SEC-74, KZ-CI-9 and TPL-CI-4). Package with KZ-CI-9, one session, KZ-CI-9 first.
+
 ## Completion
