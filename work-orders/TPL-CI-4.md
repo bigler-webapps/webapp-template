@@ -104,6 +104,9 @@ Part B: errors: `backend/pytest.ini` names every test file under `testpaths`, so
 - Template: `backend/python-lock.txt` (47 packages) equals the output of the new command; `backend/tests/test_python_lock.py` is the pilot's file, unchanged.
 - T1: first proof run 52085585168 on `ci-test/TPL-CI-4` green (the image build installs the list with checksums; 57 passed, 1 skipped); the new test was not among them. It runs on `main` after the added `testpaths` line, a one-line edit the Orchestrator inspected.
 - Findings not accepted: the five requirements findings ask for the skill, notes and tests that live in the workspace repository and are reviewed there; `UV_FLAGS` scope is correct because a stage inherits an `ARG` of its parent; a caller who overrides `UV_FLAGS` is by design, as in the pilot.
+- L1 passed 2026-12-27: CI on `main` (run 52087326360, commit `4f054e9`) green, `tests/test_python_lock.py` 6 passed (63 passed, 1 skipped in all); the command run on a copy of kerzenziehen at `3b390ff` without a pin change reproduces the committed list byte for byte.
+- T2 passed 2026-12-27 in the workspace repository (77 passed); landed there as `71da6b49`.
+- The proof ref `ci-test/TPL-CI-4` (snapshot `f62b140`) is still on the remote.
 - Carried rows apply to the same test in kerzenziehen.
 - Skill part and roll-out item: workspace repository, `work-orders/TPL-CI-4.md` there.
 - Lessons learned: a new test file in an app with an explicit `testpaths` list needs its line in the same change.
