@@ -54,11 +54,14 @@ WORKDIR /app/backend
 COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f /uv /bin/uv
 ENV UV_SYSTEM_PYTHON=1
 
-COPY backend/requirements.txt ./
+COPY backend/requirements.txt backend/python-lock.txt ./
 
 ARG UV_FLAGS=""
+# Every install step is limited to python-lock.txt: the build stops on a pin that differs from the
+# list, a package missing from it, a wrong checksum or a source-only package. The command in the
+# header of python-lock.txt renews the list.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv pip install ${UV_FLAGS} -r requirements.txt
+    uv pip install ${UV_FLAGS} --require-hashes --only-binary :all: -r requirements.txt -c python-lock.txt
 
 COPY --chown=deploy:deploy backend/ ./
 
@@ -68,8 +71,9 @@ COPY --chown=deploy:deploy backend/ ./
 # skips the frontend_build stage entirely and stops here. ---
 FROM backend_base AS backend_test
 
+COPY backend/requirements-test.txt ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv pip install -r requirements-test.txt
+    uv pip install ${UV_FLAGS} --require-hashes --only-binary :all: -r requirements-test.txt -c python-lock.txt
 
 
 # --- Stage 3b: final deployed image — adds frontend static + collectstatic ---

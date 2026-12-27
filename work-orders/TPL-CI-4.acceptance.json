@@ -5,7 +5,8 @@
     {
       "id": "TPL-CI-4-T1",
       "type": "T",
-      "scope": "backend"
+      "scope": "backend",
+      "select": ["tests/test_python_lock.py"]
     }
   ]
 }
