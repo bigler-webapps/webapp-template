@@ -77,4 +77,9 @@ Report back to: local_352c82ad-06db-4503-bbca-a5a9c223d20c
 
 ## Gate record
 
+Gate #1 approved by the operator 2026-12-28 (Infra Expertenchat local_352c82ad, answer "Freigeben, starten")
+
+- Approved as part of the package with WFT-CI-70 and WM-INF-119.
+- Order of the approved orders: WM-INF-344, then the package WFT-CI-70 / WM-INF-119 / WT-SYNC-3, then WM-INF-343, then WM-GEO-10; one Orchestrator at a time in `webapp-management`.
+
 ## Completion
