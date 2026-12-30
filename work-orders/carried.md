@@ -8,3 +8,4 @@ Accepted or real review findings that a WO deliberately did not fix (`orchestrat
 | 2026-12-27 | TPL-CI-4 | backend/tests/test_python_lock.py | The check drops every `RUN --mount=...` option unread, so a mount over `python-lock.txt` or a uv config file would pass. Same test in kerzenziehen. | defect |
 | 2026-12-27 | TPL-CI-4 | backend/tests/test_python_lock.py | A later directory `COPY` can overwrite `python-lock.txt` or add a `uv.toml` without failing the check. Same test in kerzenziehen. | defect |
 | 2026-12-27 | TPL-CI-4 | backend/tests/test_python_lock.py | The self-check of the pin comparison never exercises a requirement that is not an exact pin. Same test in kerzenziehen. | nit |
+| 2026-12-30 | WT-SYNC-3 | docs/ONBOARDING.md | The onboarding text still tells a new app to pin `deploy-app@vX.Y.Z` of workflow-templates; the action is removed with v2.25.0 (WFT-CI-70). | nit |

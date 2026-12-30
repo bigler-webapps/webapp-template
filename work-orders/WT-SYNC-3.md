@@ -104,3 +104,7 @@ Orchestrator notes:
 - `run-migration-check` is new for the template: it runs on every pull request and on the choices `all` and `backend`, as in the apps.
 - L2, first part, 2026-12-30: the package list written again without a pin change is unchanged.
 - Backend pin tests before the landing: blocked (no local stack); they run in L1.
+- Landed 2026-12-30 as dbd3bf09d52993cc78ed1f59c269314fce500042.
+- L1 passed 2026-12-30 on `main` at 53fff8f: run 52704724645 without a choice, jobs backend, frontend, security and image-build green; run 52705039116 with `backend`, backend, security and image-build green, frontend skipped.
+- L2 passed: the package list is unchanged when written again, and the backend job of run 52704724645 ran `test_requirements_pinned.py` (7) and `test_python_lock.py` (6), 63 passed and 1 skipped; the migration check reported no changes.
+- Carried: one new row on `docs/ONBOARDING.md` (the removed `deploy-app` action).
