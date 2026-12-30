@@ -5,9 +5,6 @@ FROM --platform=$BUILDPLATFORM node:24.15.0-alpine AS frontend_build
 
 WORKDIR /app
 
-ARG VITE_APP_MUI_LICENSE_KEY
-ENV VITE_APP_MUI_LICENSE_KEY=$VITE_APP_MUI_LICENSE_KEY
-
 # Pin pnpm version to the one declared in frontend/package.json
 RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 

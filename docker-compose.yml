@@ -6,7 +6,6 @@ services:
       dockerfile: backend/Dockerfile
       args:
         - UV_FLAGS=${UV_FLAGS:-}
-        - VITE_APP_MUI_LICENSE_KEY=${VITE_APP_MUI_LICENSE_KEY}
     env_file:
       - .env
     depends_on:

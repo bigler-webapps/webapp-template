@@ -4,6 +4,21 @@ on:
   pull_request:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      jobs:
+        description: Jobs to run.
+        required: false
+        type: choice
+        options:
+          - all
+          - backend
+          - frontend
+        default: all
+      pytest-args:
+        description: Optional arguments passed to pytest.
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -15,6 +30,9 @@ jobs:
     secrets: inherit
     with:
       runs-on: ${{ startsWith(github.head_ref, 'renovate/') && 'netcup-bulk' || 'netcup-ci' }}
-      run-backend: true         # Set false to skip backend pytest (saves minutes on frontend-only PRs)
+      run-backend: ${{ github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'backend' }}
+      run-frontend: ${{ github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'frontend' }}
+      pytest-args: ${{ inputs.pytest-args }}
+      run-migration-check: ${{ github.event_name != 'workflow_dispatch' || inputs.jobs == 'all' || inputs.jobs == 'backend' }}
       run-frontend-tests: true  # Measured on cockpit's run 31590500379: 12 files, 92 tests, 47.68 s
       backend-target: backend_test  # CI-6: pytest-only image, skips frontend build + collectstatic
