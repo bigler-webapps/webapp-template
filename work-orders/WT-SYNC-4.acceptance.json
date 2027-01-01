@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "wo": "WT-SYNC-4",
+  "environment": {
+    "mode": "isolated",
+    "controller_module": "frontend/tests/test-management-controller.js",
+    "prototype_dir": "work-orders/assets"
+  },
+  "actors": {
+    "member": {
+      "template": "collaborator"
+    },
+    "manager": {
+      "template": "supervisor"
+    },
+    "visitor": {
+      "template": "collaborator",
+      "login": false
+    }
+  },
+  "fixtures": {
+    "open_registration": {
+      "name": "open_registration",
+      "parameters": {}
+    }
+  },
+  "criteria": [
+    {
+      "id": "WT-SYNC-4-V1",
+      "type": "V",
+      "actor": "member",
+      "state": "Own account",
+      "route": "/account",
+      "widths": [
+        375,
+        1280
+      ],
+      "prototype": "account-prototype.html?capture#konto/start/maana",
+      "criterion": "Heading of the own account. Separate boxes for profile, sign-in and settings, one row per topic, each row with its state. Boxes line up at their upper edges and every text shows its complete wording. The header of the app stands above."
+    },
+    {
+      "id": "WT-SYNC-4-V2",
+      "type": "V",
+      "actor": "manager",
+      "state": "People",
+      "route": "/user-management",
+      "widths": [
+        375,
+        1280
+      ],
+      "prototype": "account-prototype.html?capture#admin/personen/maana",
+      "criterion": "Page for managing people with tabs, the tab with the people open: a list of persons with their role and a button for inviting. Every name and button shows its complete wording. The header of the app stands above."
+    },
+    {
+      "id": "WT-SYNC-4-V3",
+      "type": "V",
+      "actor": "visitor",
+      "state": "Sign-in",
+      "route": "/login",
+      "widths": [
+        375,
+        1280
+      ],
+      "prototype": "account-prototype.html?capture#auth/login/maana",
+      "criterion": "One sign-in form in the frame of the app: labels above the fields, one main button, then the buttons of the providers, then a line for a forgotten password outside the card. Every text shows its complete wording."
+    },
+    {
+      "id": "WT-SYNC-4-V4",
+      "type": "V",
+      "actor": "visitor",
+      "fixture": "open_registration",
+      "state": "Registration",
+      "route": "/signup",
+      "widths": [
+        375,
+        1280
+      ],
+      "prototype": "account-prototype.html?capture#auth/registrieren/maana",
+      "criterion": "One registration form in the same look as the sign-in page, with one main button. Every text shows its complete wording."
+    },
+    {
+      "id": "WT-SYNC-4-V5",
+      "type": "V",
+      "actor": "member",
+      "state": "Deleting the own account, row open",
+      "route": "/account?row=delete-account",
+      "widths": [
+        375,
+        1280
+      ],
+      "prototype": "account-prototype.html?capture#konto/loeschen/maana",
+      "criterion": "The row for deleting the account is open. It says what is deleted, and shows how the person confirms: with the password, then with a code that comes by mail. Every text shows its complete wording."
+    },
+    {
+      "id": "WT-SYNC-4-T01",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/pages/AccountHubPage.test.jsx"
+    },
+    {
+      "id": "WT-SYNC-4-T02",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/pages/Administration.test.jsx"
+    },
+    {
+      "id": "WT-SYNC-4-T03",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/AuthRoutesIntegration.test.jsx"
+    },
+    {
+      "id": "WT-SYNC-4-T04",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/AppPrivacyRouting.test.jsx"
+    },
+    {
+      "id": "WT-SYNC-4-T05",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/kitIntegration.test.jsx"
+    },
+    {
+      "id": "WT-SYNC-4-T06",
+      "type": "T",
+      "scope": "frontend",
+      "select": "src/pages/PageTitles.test.jsx"
+    }
+  ]
+}

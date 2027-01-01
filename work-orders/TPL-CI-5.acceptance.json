@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "wo": "TPL-CI-5",
+  "criteria": [
+    {
+      "id": "TPL-CI-5-T1",
+      "type": "T",
+      "scope": "backend",
+      "select": [
+        "tests/test_prebuilt_contract.py"
+      ]
+    }
+  ]
+}
