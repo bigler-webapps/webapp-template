@@ -14,20 +14,10 @@
     "en": "Welcome",
     "fr": "Bienvenue"
   },
-  "Header.ACCOUNT": {
-    "de": "Konto",
-    "en": "Account",
-    "fr": "Compte"
-  },
   "Header.LOGIN": {
     "de": "Anmelden",
     "en": "Login",
     "fr": "Connexion"
-  },
-  "Header.LOGOUT": {
-    "de": "Abmelden",
-    "en": "Logout",
-    "fr": "Déconnexion"
   },
   "Header.LANGUAGE": {
     "de": "Sprache",

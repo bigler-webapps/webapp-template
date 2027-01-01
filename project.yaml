@@ -23,6 +23,7 @@ image_name: "ghcr.io/bigler-webapps/<your-app>-backend"  # REQUIRED: replace <yo
 # dcm generate-env (>=2.17.0) reads these and injects them as env vars.
 # Secrets (passwords, OAuth secrets, API keys) stay in Proton / secrets.yaml.
 app_env:
+  PROJECT_NAME: "<Your App Name>"             # REPLACE: the app's real name, shown in mails
   DB_NAME: <your-app-slug>_db
   DB_USER: <your-app-slug>
   DB_HOST: db

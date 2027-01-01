@@ -1,8 +1,7 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useMemo } from "react";
 
 import {
   AppBar,
-  Box,
   Button,
   FormControl,
   MenuItem,
@@ -12,10 +11,13 @@ import {
 } from "@mui/material";
 import {
   AuthContext,
-  updateUserProfile,
+  UserMenu,
+  useAccountLanguage,
 } from "@micha.bigler/ui-core-micha";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+
+import { hasAdministrationRight } from "../pages/administrationRights";
 
 const LANGUAGE_OPTIONS = [
   { code: "de", label: "DE" },
@@ -24,36 +26,27 @@ const LANGUAGE_OPTIONS = [
 ];
 
 const Header = () => {
-  const { i18n, t } = useTranslation();
-  const { login, logout, user } = useContext(AuthContext);
+  const { t } = useTranslation();
+  const auth = useContext(AuthContext);
+  const { logout, user } = auth;
   const navigate = useNavigate();
+  const { language, changeLanguage } = useAccountLanguage();
 
-  useEffect(() => {
-    if (user?.language && i18n.resolvedLanguage !== user.language) {
-      i18n.changeLanguage(user.language);
-    }
-  }, [i18n, user?.language]);
+  // The shared menu signs out without leaving the page; a sign-out from it ends on /login.
+  const menuAuth = useMemo(
+    () => ({
+      ...auth,
+      logout: async () => {
+        await logout();
+        navigate("/login");
+      },
+    }),
+    [auth, logout, navigate],
+  );
 
-  const handleLanguageChange = async (event) => {
-    const nextLanguage = event.target.value;
-    await i18n.changeLanguage(nextLanguage);
-
-    if (!user) {
-      return;
-    }
-
-    try {
-      const updatedUser = await updateUserProfile({ language: nextLanguage });
-      login(updatedUser);
-    } catch {
-      // Keep the local language change even if persisting it fails.
-    }
-  };
-
-  const handleLogout = async () => {
-    await logout();
-    navigate("/login");
-  };
+  const menuItems = hasAdministrationRight(user)
+    ? [{ id: "administration", label: t("PeopleAdmin.TITLE"), onSelect: () => navigate("/user-management") }]
+    : [];
 
   return (
     <AppBar position="static">
@@ -77,11 +70,7 @@ const Header = () => {
           </Button>
         )}
 
-        {user ? (
-          <Button color="inherit" component={RouterLink} to="/account">
-            {t("Header.ACCOUNT")}
-          </Button>
-        ) : (
+        {!user && (
           <Button color="inherit" component={RouterLink} to="/login">
             {t("Header.LOGIN")}
           </Button>
@@ -90,26 +79,26 @@ const Header = () => {
         <FormControl size="small" sx={{ minWidth: 84 }}>
           <Select
             aria-label={t("Header.LANGUAGE")}
-            onChange={handleLanguageChange}
+            onChange={(event) => changeLanguage(event.target.value)}
             sx={{
               color: "inherit",
               ".MuiOutlinedInput-notchedOutline": { borderColor: "rgba(255,255,255,0.35)" },
               ".MuiSvgIcon-root": { color: "inherit" },
             }}
-            value={i18n.resolvedLanguage || "de"}
+            value={language || "de"}
           >
-            {LANGUAGE_OPTIONS.map((language) => (
-              <MenuItem key={language.code} value={language.code}>
-                {language.label}
+            {LANGUAGE_OPTIONS.map((option) => (
+              <MenuItem key={option.code} value={option.code}>
+                {option.label}
               </MenuItem>
             ))}
           </Select>
         </FormControl>
 
         {user && (
-          <Button color="inherit" onClick={handleLogout}>
-            {t("Header.LOGOUT")}
-          </Button>
+          <AuthContext.Provider value={menuAuth}>
+            <UserMenu items={menuItems} profileLink="/account" resolveLink={navigate} />
+          </AuthContext.Provider>
         )}
       </Toolbar>
     </AppBar>

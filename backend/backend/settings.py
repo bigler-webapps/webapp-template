@@ -13,6 +13,8 @@ REST_FRAMEWORK = {
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 PROJECT_NAME = env("PROJECT_NAME", default="Project Template App")  # noqa: F405
+# Accent of notification mails: keep equal to palette.primary.main in frontend/src/theme.js.
+NOTIFICATION_EMAIL_ACCENT = "#FF00FF"
 
 LOCAL_APPS = [
     "allauth.headless",
@@ -120,6 +122,11 @@ AUTH_METHODS = {
     "mfa_totp": True,
     "mfa_recovery_codes": True,
 }
+
+# A person deletes the own account, in every environment. The policy names the app's own data
+# (docs/ONBOARDING.md, Phase 2).
+ACCOUNT_DELETION_ENABLED = True
+ACCOUNT_DELETION_POLICY = "users.account_deletion.AppAccountDeletionPolicy"
 
 LOGGING["loggers"]["app"] = {  # noqa: F405
     "handlers": ["console"],

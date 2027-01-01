@@ -44,10 +44,15 @@ CORS_ALLOW_CREDENTIALS = False
 CSRF_TRUSTED_ORIGINS = []
 STORAGES = {**STORAGES, "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"}}  # noqa: F405
 # This instance exercises password login with synthetic addresses; it must not
-# send mail or depend on live social-provider credentials.
+# send mail or depend on live social-provider credentials. A page shows a provider
+# button only for a configured provider, so each gets a placeholder that reaches
+# nobody; no check clicks a button.
 EMAIL_PROVIDER = "console"
 MAILERS = {**MAILERS, "default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}  # noqa: F405
-AUTH_METHODS = {**AUTH_METHODS, "social_login": False}  # noqa: F405
+SOCIALACCOUNT_PROVIDERS = {
+    name: {**config, "APP": {"client_id": "test-management", "secret": "test-management"}}
+    for name, config in SOCIALACCOUNT_PROVIDERS.items()  # noqa: F405
+}
 
 INSTALLED_APPS = [*INSTALLED_APPS, "django_core_micha.test_management"]
 
