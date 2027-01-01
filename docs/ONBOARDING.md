@@ -61,6 +61,14 @@
   - `backend/requirements.txt` → `django-core-micha==<current>`
   - `frontend/package.json` → `@micha.bigler/ui-core-micha==<current>`
 
+- **App-Name:** `PROJECT_NAME` unter `app_env` in `project.yaml` setzen (erscheint in den Mails).
+
+- **Konto löschen:** Personen können das eigene Konto löschen (`ACCOUNT_DELETION_ENABLED`, `ACCOUNT_DELETION_POLICY`). Eine neue App **muss ihre eigenen Daten in der Löschregel benennen** (`backend/users/account_deletion.py`):
+  - `describe`: was gelöscht wird und was ohne Namen bleibt (de, en, fr).
+  - `open_matters`: was vorher erledigt sein muss; die Regel zur letzten Administration bleibt.
+  - `delete_own_data`: eigene Daten und Dateien, die nicht über `CASCADE` oder `SET_NULL` mitgehen. `PROTECT`/`RESTRICT` auf das Konto verhindert das Löschen.
+  - Im Test-Management-Adapter (`backend/users/test_management.py`) eigene Modelle mit Bezug aufs Konto in die Aufräumregel aufnehmen.
+
 - **`settings.py`** erbt `dcm settings_base`: Auth-Backends, headless Allauth, DRF default `IsAuthenticated`,  
   `LocaleMiddleware`/i18n, `SECURE_*`. Nur app-spezifische Overrides ergänzen.
 

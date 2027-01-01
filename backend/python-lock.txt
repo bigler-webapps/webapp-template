@@ -398,9 +398,9 @@ django-anymail==15.3 \
     --hash=sha256:37b8731308a5f181d359a896ea8981d787936c37d1b95f473f514b0e648fbf8b \
     --hash=sha256:b2a27c5129a3cedaebe93348839aa4776e238ddcd040ca4e0ae5f5bb15fb10a7
     # via django-core-micha
-django-core-micha==3.41.4 \
-    --hash=sha256:1599c639b7458cf1ff51fd47a82edd30c6774b2ec95fad80535dc43940aa43fd \
-    --hash=sha256:f25ee49cc4dadfbfe3303465af9a64d974e47544f7101393ae051fa5436738ca
+django-core-micha==5.19.1 \
+    --hash=sha256:e09c9a5a6daf81b480193f130f642a236cca7ec2e2731a93ae65ec353392382b \
+    --hash=sha256:f716883813358d8d8feb539390049a84003aa0f5e0feda7b3ce18d5a223ddcde
     # via -r requirements.txt
 django-cors-headers==4.9.0 \
     --hash=sha256:15c7f20727f90044dcee2216a9fd7303741a864865f0c3657e28b7056f61b449 \

@@ -12,15 +12,27 @@ from django.db.models.deletion import Collector
 from django_core_micha.test_management.activation import TestManagementError
 from django_core_micha.test_management.protocol import AdapterAccountResult
 
+from .models import AuthPolicy
+
 
 # Replace these account templates and the managed-user fixture for your app.
 TEMPLATES = ("supervisor", "collaborator")
-ALLOWED_MODELS = {"auth.user", "users.userprofile", "account.emailaddress", "account.emailconfirmation"}
-ALLOWED_FIELD_UPDATES = {("django_core_micha_auditlog.auditevent", "actor")}
+# Rows outside the shared core that may go with a synthetic account.
+ALLOWED_MODELS = {
+    "auth.user", "users.userprofile", "account.emailaddress", "account.emailconfirmation",
+    "socialaccount.socialaccount", "socialaccount.socialtoken", "mfa.authenticator",
+}
+# What the shared core holds about a person goes or is cleared with the account, as in its own account
+# deletion, so its models need no list.
+CORE_PACKAGE = "django_core_micha."
 
 
 def fail(code, message, status=400):
     raise TestManagementError(code, message, status)
+
+
+def _is_core(model):
+    return model._meta.app_config.name.startswith(CORE_PACKAGE)
 
 
 class _Collector(Collector):
@@ -32,7 +44,7 @@ class TemplateTestManagementAdapter:
     def discovery(self):
         return {"templates": [{"name": name} for name in TEMPLATES],
                 "supported_account_fields": ["username", "email", "name"],
-                "supported_capabilities": [], "fixtures": ["managed-user"], "baseline_fields": {}}
+                "supported_capabilities": [], "fixtures": ["managed-user", "open_registration"], "baseline_fields": {}}
 
     def start_run(self, *, run, baseline):
         if baseline:
@@ -96,6 +108,11 @@ class TemplateTestManagementAdapter:
     @transaction.atomic
     def prepare_fixture(self, *, run, fixture_handle, name, parameters):
         from django_core_micha.test_management.models import TestAccount
+        if name == "open_registration":
+            if parameters:
+                fail("invalid_fixture", "This fixture takes no parameters.")
+            self._open_registration(run)
+            return {"adapter_ref": fixture_handle}
         if name != "managed-user" or set(parameters) != {"supervisor"}:
             fail("invalid_fixture", "A run-owned supervisor is required.")
         try:
@@ -110,17 +127,35 @@ class TemplateTestManagementAdapter:
         self._save(run, state)
         return {"adapter_ref": fixture_handle, "user_id": user.pk, "username": marker}
 
+    def _open_registration(self, run):
+        """Self-signup is closed by default; the sign-up page of an open app needs it on."""
+        policy, _ = AuthPolicy.objects.select_for_update().get_or_create(pk=1)
+        state = dict(run.adapter_state)
+        state.setdefault("signup_open_before", policy.allow_self_signup_open)
+        policy.allow_self_signup_open = True
+        policy.save(update_fields=["allow_self_signup_open"])
+        self._save(run, state)
+
+    def _restore_registration(self, run):
+        state = dict(run.adapter_state or {})
+        if "signup_open_before" not in state:
+            return
+        AuthPolicy.objects.update_or_create(
+            pk=1, defaults={"allow_self_signup_open": state.pop("signup_open_before")},
+        )
+        self._save(run, state)
+
     def _delete_user(self, user):
         collector = _Collector(using=user._state.db or "default")
         collector.collect([user])
-        # Login writes audit events; deleting the user only clears their actor (SET_NULL), nothing else may change.
+        unexpected = {model._meta.label_lower for model in collector.data if not _is_core(model)} - ALLOWED_MODELS
         # Django lists every SET_NULL field pointing at the user; only fields with real rows count.
-        updated = {
-            (field.model._meta.label_lower, field.name)
+        # Outside the core no row may be changed.
+        changed = any(
+            not _is_core(field.model) and any(len(list(batch)) for batch in batches)
             for (field, _value), batches in collector.field_updates.items()
-            if any(len(list(batch)) for batch in batches)
-        }
-        if {model._meta.label_lower for model in collector.data} - ALLOWED_MODELS or updated - ALLOWED_FIELD_UPDATES:
+        )
+        if unexpected or changed:
             fail("cleanup_failed", "User has unexpected related data.", 500)
         for session in Session.objects.all():
             try:
@@ -138,6 +173,9 @@ class TemplateTestManagementAdapter:
         state["users"] = dict(state["users"])
         state["users"].pop(str(account.user_ref))
         self._save(run, state)
+        # While another account of the run exists, the run still uses the open registration.
+        if not state["users"]:
+            self._restore_registration(run)
 
     @transaction.atomic
     def _cleanup(self, run):
@@ -151,6 +189,7 @@ class TemplateTestManagementAdapter:
             self._delete_user(self._owned_user(pk, marker))
         for account in accounts:
             self._delete_user(self._user(run, account))
+        self._restore_registration(run)
         return {"removed": True}
 
     def close_run(self, *, run):

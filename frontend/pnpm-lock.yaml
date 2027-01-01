@@ -18,8 +18,8 @@ importers:
         specifier: ^5.2.8
         version: 5.2.8
       '@micha.bigler/ui-core-micha':
-        specifier: 4.40.0
-        version: 4.40.0(5617aba4ce62e4d9dd16f952c08d4bc6)
+        specifier: 5.26.0
+        version: 5.26.0(5617aba4ce62e4d9dd16f952c08d4bc6)
       '@mui/icons-material':
         specifier: ^7.3.11
         version: 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.2.14)(react@19.2.7))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.14)(react@19.2.7))(@types/react@19.2.14)(react@19.2.7))(@types/react@19.2.14)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react@19.2.14)(react@19.2.7)
@@ -372,8 +372,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@micha.bigler/ui-core-micha@4.40.0':
-    resolution: {integrity: sha512-hDaWE36S1a8ak9H++CdKzsbTWYopfROAdEK1RlyOp8RbUjWfxoTqT2VZWEvkMKtI9d61R/tFx+ydIADrrNoXdQ==}
+  '@micha.bigler/ui-core-micha@5.26.0':
+    resolution: {integrity: sha512-LnQyBbqIhDbWKQWFYJpK34lePlCLKFeUk8RWOI0m+AzTKGZJZmAH3SoS+nSdHizGuFmHO1pD9U3IHYs0cGYTQA==}
     peerDependencies:
       '@emotion/react': ^11.14.0
       '@emotion/styled': ^11.14.1
@@ -385,7 +385,7 @@ packages:
       qrcode.react: ^4.2.0
       react: ^19.2.6
       react-dom: ^19.2.6
-      react-i18next: ^16.3.5 || ^17.0.0
+      react-i18next: ^16.3.5 || ^17.0.0 || ^18.0.0
       react-markdown: ^10.1.0
       react-router-dom: ^7.15.1
       remark-gfm: ^4.0.1
@@ -2642,7 +2642,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@micha.bigler/ui-core-micha@4.40.0(5617aba4ce62e4d9dd16f952c08d4bc6)':
+  '@micha.bigler/ui-core-micha@5.26.0(5617aba4ce62e4d9dd16f952c08d4bc6)':
     dependencies:
       '@emotion/react': 11.14.0(@types/react@19.2.14)(react@19.2.7)
       '@emotion/styled': 11.14.1(@emotion/react@11.14.0(@types/react@19.2.14)(react@19.2.7))(@types/react@19.2.14)(react@19.2.7)
