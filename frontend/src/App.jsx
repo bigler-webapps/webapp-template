@@ -16,6 +16,7 @@ import {
 import Header from "./components/Header";
 import RequireAuth from "./components/RequireAuth";
 import AccountHubPage from "./pages/AccountHubPage";
+import Administration from "./pages/Administration";
 import Home from "./pages/Home";
 import WelcomePage from "./pages/WelcomePage";
 
@@ -52,9 +53,16 @@ function App() {
                 </RequireAuth>
               }
             />
-            <Route path="/user-management" element={<Navigate to="/account?tab=users" replace />} />
+            <Route
+              path="/user-management"
+              element={
+                <RequireAuth>
+                  <Administration />
+                </RequireAuth>
+              }
+            />
             <Route path="/profile" element={<Navigate to="/account" replace />} />
-            <Route path="/change-password" element={<Navigate to="/account" replace />} />
+            <Route path="/change-password" element={<Navigate to="/account?row=password" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Router>
