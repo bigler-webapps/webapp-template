@@ -86,4 +86,9 @@ Report back to: local_352c82ad-06db-4503-bbca-a5a9c223d20c
 
 ## Gate record
 
+Gate #1 approved by the operator 2027-01-01 ("Beide freigeben" in the Infra Expertenchat, on the question "Beide Aufträge für webapp-template freigeben?")
+
+- Named in the question and approved with it: the copy of production data to staging is off by default for new apps (R5).
+- One package with WT-SYNC-4, one Orchestrator session. Starts only after the word of the Infra Expertenchat on the precondition.
+
 ## Completion

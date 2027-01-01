@@ -99,4 +99,9 @@ Report back to: local_352c82ad-06db-4503-bbca-a5a9c223d20c
 
 ## Gate record
 
+Gate #1 approved by the operator 2027-01-01 ("Beide freigeben" in the Infra Expertenchat, on the question "Beide Aufträge für webapp-template freigeben?")
+
+- Named in the question and approved with it: a person can delete the own account except the last one of the administration (F07); the old account page and the two unused files of the user management are removed.
+- One package with TPL-CI-5, one Orchestrator session; this order comes first.
+
 ## Completion
