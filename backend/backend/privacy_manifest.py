@@ -24,6 +24,23 @@ def build_dcm_privacy(origin, session_cookie_name, csrf_cookie_name):
         for name, lifetime in ((session_cookie_name, "Until sign-out or session expiry"), (csrf_cookie_name, "Up to one year"))
     ]
     storage.append({"kind": "localStorage", "name": "language", "scope": "This site's origin.", "lifetime": "Until cleared by the person"})
+    # Kept by the shared sign-in (ui-core-micha): the sign-out still owed to the server, and push resumption.
+    storage.extend(
+        {"kind": "localStorage", "name": name, "scope": "This site's origin.", "lifetime": lifetime}
+        for name, lifetime in (
+            ("ucm-auth-signout-pending", "Until the server has confirmed a sign-out made without a network"),
+            ("ucm-push-resume-account", "Until push is on again or off on this device, another account signs in or the account is deleted"),
+        )
+    )
+    # Kept by the shared pages for one browser tab: the notice after a deletion and the way back from a provider.
+    storage.extend(
+        {"kind": "sessionStorage", "name": name, "scope": "This site's origin, this browser tab.", "lifetime": lifetime}
+        for name, lifetime in (
+            ("ui-core:account-deleted", "Until the sign-in page has shown the notice, at most until the tab is closed"),
+            ("ui-core:sign-in-provider", "Until the return from the sign-in provider is handled, at most until the tab is closed"),
+            ("ui-core:account-deletion-confirm", "Until the return from the confirming provider is handled, at most until the tab is closed"),
+        )
+    )
     return {
         "app": "webapp-template", "site": "webapp-template", "locales": list(LOCALES),
         "controller": {"name": "Template operator", "contact": f"{origin}/legal/privacy"},

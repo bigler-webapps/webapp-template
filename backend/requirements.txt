@@ -2,7 +2,7 @@
 # Pins move through Renovate or a deliberate bump, never by loosening a line.
 # Core platform library — exact pin so a buggy upstream release does not
 # auto-propagate. Bump explicitly per app via Renovate PR.
-django-core-micha==3.41.4
+django-core-micha==5.19.1
 
 # Django stack
 Django==6.1.4
@@ -18,7 +18,7 @@ uvicorn[standard]==0.54.0
 psycopg[binary]==3.3.6
 
 # Auth
-django-allauth[mfa]==65.19.7
+django-allauth[mfa]==65.23.3
 
 # Config / env
 django-environ==0.14.0
